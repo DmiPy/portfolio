@@ -1,0 +1,37 @@
+---
+import { dicts, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  num: string;
+  ex: { kicker: string; title: string; context: string; date: string; methods: string; tools: string; intro: string };
+}
+const { lang, id, num, ex } = Astro.props;
+const k = dicts[lang].exhibits.keys;
+const rows = [
+  { k: k.context, v: ex.context },
+  { k: k.date, v: ex.date },
+  { k: k.methods, v: ex.methods },
+  { k: k.tools, v: ex.tools },
+];
+---
+
+<header class="exhibit__head">
+  <p class="exhibit__num" aria-hidden="true">{num}</p>
+  <div class="exhibit__titles">
+    <p class="kicker reveal">{ex.kicker}</p>
+    <h3 id={`${id}-title`} class="exhibit__title reveal">{ex.title}</h3>
+    <p class="exhibit__intro reveal">{ex.intro}</p>
+  </div>
+  <dl class="label reveal">
+    {
+      rows.map((r) => (
+        <div class="label__row">
+          <dt>{r.k}</dt>
+          <dd>{r.v}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</header>

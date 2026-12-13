@@ -1,0 +1,46 @@
+---
+/**
+ * Media page — generated only when src/data/media.ts contains items.
+ * Routes: /media/ (de), /en/media/, /ru/media/, /uk/media/
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { LANGS, DEFAULT_LANG, dicts, type Lang } from '../i18n';
+import { MEDIA } from '../data/media';
+
+export function getStaticPaths() {
+  if (MEDIA.length === 0) return [];
+  return LANGS.map((lang) => ({
+    params: { media: lang === DEFAULT_LANG ? 'media' : `${lang}/media` },
+    props: { lang },
+  }));
+}
+const { lang } = Astro.props as { lang: Lang };
+const t = dicts[lang];
+---
+
+<Base lang={lang} title={`${t.mediaPage.title} — ${t.name.join(' ')}`} path="media/">
+  <Header lang={lang} subpage path="media/" />
+  <main id="main" class="media-page">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker">{t.mediaPage.title}</p>
+        <h1 class="section__title">{t.mediaPage.heading}</h1>
+        <p class="about__text">{t.mediaPage.intro}</p>
+      </header>
+      <ul class="media-grid">
+        {
+          MEDIA.map((m) => (
+            <li class="media-card">
+              {m.poster && <Image src={m.poster} alt="" widths={[480, 720]} sizes="(min-width: 960px) 30vw, 90vw" />}
+              <p class="reel__date">{m.date}</p>
+              <h2 class="media-card__title"><a href={m.url}>{m.title[lang]}</a></h2>
+              <p>{m.text[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </main>
+</Base>

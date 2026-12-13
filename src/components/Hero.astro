@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import { dicts, type Lang } from '../i18n';
+import anode from '../assets/gyroid/anode.jpg';
+import topography from '../assets/gyroid/topography.png';
+import scan from '../assets/gyroid/scan.png';
+import cad from '../assets/gyroid/cad-cell.png';
+import flow from '../assets/gyroid/streamlines.png';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+
+// object-position keeps the interesting part of each figure in the 4:5 vitrine
+const imgs = [
+  { src: anode, pos: '50% 40%' },
+  { src: topography, pos: '50% 50%' },
+  { src: scan, pos: '55% 50%' },
+  { src: cad, pos: '50% 50%' },
+  { src: flow, pos: '52% 50%' },
+];
+const stages = t.hero.stages.map((s, i) => ({ ...s, ...imgs[i], n: String(i + 1).padStart(2, '0') }));
+const total = String(stages.length).padStart(2, '0');
+---
+
+<section class="hero" id="top" data-hero aria-labelledby="hero-title" style={`--stages:${stages.length}`}>
+  <div class="hero__sticky">
+    <div class="hero__grid">
+      <div class="hero__text">
+        <p class="kicker hero__kicker">{t.hero.kicker}</p>
+        <h1 id="hero-title" class="hero__name">
+          <span class="hero__line"><span>{t.name[0]}</span></span>
+          <span class="hero__line"><span>{t.name[1]}</span></span>
+        </h1>
+        <p class="hero__role">{t.hero.role}</p>
+        <p class="hero__lead">{t.hero.lead}</p>
+
+        <div class="readout">
+          <div class="readout__head">
+            <p class="readout__count" aria-hidden="true"><span data-readout-n>01</span><span class="readout__total">/{total}</span></p>
+            <button
+              type="button"
+              class="playpause"
+              data-play
+              aria-label={t.hero.pause}
+              data-label-pause={t.hero.pause}
+              data-label-play={t.hero.play}
+            >
+              <span class="playpause__icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <ol class="readout__list" aria-hidden="true">
+            {
+              stages.map((s, i) => (
+                <li class="readout__item" data-caption={i} data-active={i === 0 ? '' : undefined}>
+                  <strong>{s.title}</strong>
+                  <span>{s.text}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+
+      <div class="vitrine" data-vitrine>
+        <ol class="vitrine__stages">
+          {
+            stages.map((s, i) => (
+              <li class="stage" data-stage={i} style={`--i:${i}`}>
+                <figure class="stage__fig">
+                  <div class="stage__media">
+                    <Image
+                      src={s.src}
+                      alt={s.alt}
+                      widths={[360, 540, 720, s.src.width].filter((w) => w <= s.src.width)}
+                      sizes="(min-width: 960px) 40vw, 90vw"
+                      loading="eager"
+                      fetchpriority={i === 0 ? 'high' : 'low'}
+                      style={`object-position:${s.pos}`}
+                    />
+                  </div>
+                  <figcaption class="stage__cap">
+                    <span class="stage__n">{s.n}</span>
+                    <strong>{s.title}.</strong> {s.text}
+                  </figcaption>
+                </figure>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="scanline" aria-hidden="true"><span class="scanline__tag" data-scan-tag>SCAN</span></div>
+        <div class="ruler" role="group" aria-label={t.hero.stagesLabel}>
+          {
+            stages.map((s, i) => (
+              <button
+                type="button"
+                class="ruler__tick"
+                data-goto={i}
+                aria-label={`${s.n} ${s.title}`}
+                aria-current={i === 0 ? 'step' : undefined}
+              >
+                <span aria-hidden="true">{s.n}</span>
+              </button>
+            ))
+          }
+        </div>
+        <span class="crop crop--tl" aria-hidden="true"></span>
+        <span class="crop crop--tr" aria-hidden="true"></span>
+        <span class="crop crop--bl" aria-hidden="true"></span>
+        <span class="crop crop--br" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="hero__foot">
+      <p class="hero__source">{t.hero.source}</p>
+      <a class="hero__hint" href="#intro"><span>{t.hero.scrollHint}</span><span class="hero__arrow" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+---
+import { dicts, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+---
+
+<section class="about section" id="ueber-mich" aria-labelledby="about-title">
+  <div class="wrap about__grid">
+    <div class="about__media">
+      <p class="kicker reveal">{t.about.label}</p>
+      <h2 id="about-title" class="section__title reveal">{t.about.heading}</h2>
+      <p class="about__text reveal">{t.about.text}</p>
+      <ul class="reel">
+        {
+          t.about.media.map((m, i) => (
+            <li class="reel__item reveal" style={`--d:${i}`}>
+              <span class="reel__date">{m.date}</span>
+              <span class="reel__text">{m.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="about__tools">
+      <h3 class="kicker reveal">{t.about.toolsLabel}</h3>
+      <dl class="toolbox">
+        {
+          t.about.tools.map((g, i) => (
+            <div class="toolbox__group reveal" style={`--d:${i}`}>
+              <dt>{g.k}</dt>
+              <dd>
+                <ul class="chips">
+                  {g.v.split(', ').map((x) => <li class="chip">{x}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,183 @@
+---
+import { dicts, type Lang } from '../i18n';
+import ExhibitHead from './ExhibitHead.astro';
+import Figure from './Figure.astro';
+import TafelChart from './TafelChart.astro';
+
+import gMicroscope from '../assets/gyroid/microscope.png';
+import gPainted from '../assets/gyroid/painted.jpg';
+import gMeshCell from '../assets/gyroid/mesh-cell.png';
+import gOverlay from '../assets/gyroid/cell-overlay.png';
+import gCfdMesh from '../assets/gyroid/cfd-mesh.png';
+import gFlow from '../assets/gyroid/streamlines.png';
+
+import wCad from '../assets/werkstoff/opus-cad.jpg';
+import wPrint from '../assets/werkstoff/opus-print.jpg';
+import wSlm from '../assets/werkstoff/slm125.jpg';
+import wVhx from '../assets/werkstoff/vhx7000.jpg';
+import wDura from '../assets/werkstoff/durascan.jpg';
+
+import k1 from '../assets/korrosion/step1.jpg';
+import k2 from '../assets/korrosion/step2.jpg';
+import k3 from '../assets/korrosion/step3.jpg';
+import k4 from '../assets/korrosion/step4.jpg';
+import k5 from '../assets/korrosion/step5.jpg';
+import k6 from '../assets/korrosion/step6.jpg';
+import kRefr from '../assets/korrosion/refractometer.jpg';
+import kFaraday from '../assets/korrosion/faraday.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+const e = t.exhibits;
+const step = (i: number) => `${t.ui.step} ${i + 1}`;
+
+const gImgs = [
+  { src: gMicroscope, fit: 'cover' as const, pos: '50% 40%' },
+  { src: gPainted, fit: 'cover' as const, pos: '50% 50%' },
+  { src: gMeshCell, fit: 'mat' as const },
+  { src: gOverlay, fit: 'mat' as const },
+  { src: gCfdMesh, fit: 'mat' as const },
+  { src: gFlow, fit: 'cover' as const, pos: '45% 50%', wide: true },
+];
+const wImgs = [
+  { src: wCad, fit: 'mat' as const },
+  { src: wPrint, fit: 'cover' as const, pos: '50% 55%' },
+  { src: wSlm, fit: 'cover' as const, pos: '50% 40%' },
+  { src: wVhx, fit: 'cover' as const, pos: '50% 45%' },
+  { src: wDura, fit: 'cover' as const, pos: '50% 45%' },
+];
+const kSteps = [k1, k2, k3, k4, k5, k6];
+---
+
+<section class="exhibits section" id="exponate" aria-labelledby="exhibits-title">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="kicker reveal">{e.label}</p>
+      <h2 id="exhibits-title" class="section__title reveal">{e.heading}</h2>
+    </header>
+  </div>
+
+  <!-- Exhibit 01 -->
+  <article class="exhibit" id="gyroid" aria-labelledby="gyroid-title">
+    <div class="wrap">
+      <ExhibitHead lang={lang} id="gyroid" num="01" ex={e.gyroid} />
+      <ol class="process process--gyroid">
+        {
+          e.gyroid.steps.map((s, i) => (
+            <li class:list={['process__item', { 'process__item--wide': gImgs[i].wide }]}>
+              <Figure
+                src={gImgs[i].src}
+                alt={s.alt}
+                tag={step(i)}
+                title={s.title}
+                text={s.text}
+                fit={gImgs[i].fit}
+                pos={gImgs[i].pos}
+                wide={gImgs[i].wide}
+                delay={i % 4}
+              />
+            </li>
+          ))
+        }
+        <li class="process__item process__item--note">
+          <aside class="result reveal">
+            <p class="result__label">{e.resultLabel}</p>
+            <p class="result__text">{e.gyroid.result}</p>
+          </aside>
+        </li>
+      </ol>
+    </div>
+  </article>
+
+  <!-- Exhibit 02 -->
+  <article class="exhibit" id="werkstoff" aria-labelledby="werkstoff-title">
+    <div class="wrap">
+      <ExhibitHead lang={lang} id="werkstoff" num="02" ex={e.werkstoff} />
+      <ol class="process process--werkstoff">
+        {
+          e.werkstoff.steps.map((s, i) => (
+            <li class="process__item">
+              <Figure
+                src={wImgs[i].src}
+                alt={s.alt}
+                tag={step(i)}
+                title={s.title}
+                text={s.text}
+                fit={wImgs[i].fit}
+                pos={wImgs[i].pos}
+                delay={i % 4}
+              />
+            </li>
+          ))
+        }
+        <li class="process__item process__item--note process__item--note-wide">
+          <aside class="result reveal">
+            <p class="result__label">{e.resultLabel}</p>
+            <p class="result__text">{e.werkstoff.result}</p>
+          </aside>
+        </li>
+        <li class="process__item process__item--note">
+          <p class="aside-note reveal">{e.werkstoff.seminar}</p>
+        </li>
+      </ol>
+    </div>
+  </article>
+
+  <!-- Exhibit 03 -->
+  <article class="exhibit" id="korrosion" aria-labelledby="korrosion-title">
+    <div class="wrap">
+      <ExhibitHead lang={lang} id="korrosion" num="03" ex={e.korrosion} />
+
+      <h4 class="subhead reveal">{e.korrosion.assemblyTitle}</h4>
+      <ol class="assembly">
+        {
+          e.korrosion.assembly.map((a, i) => (
+            <li class="assembly__item">
+              <Figure
+                src={kSteps[i]}
+                alt={a.alt}
+                tag={String(i + 1).padStart(2, '0')}
+                text={a.text}
+                fit="cover"
+                delay={i}
+                class="fig--small"
+                sizes="(min-width: 960px) 15vw, 30vw"
+              />
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="measure">
+        <div class="measure__chart">
+          <TafelChart lang={lang} />
+        </div>
+        <div class="measure__side">
+          <Figure
+            src={kRefr}
+            alt={e.korrosion.figures.refractometer.alt}
+            text={e.korrosion.figures.refractometer.text}
+            fit="cover"
+            sizes="(min-width: 960px) 18vw, 45vw"
+          />
+          <Figure
+            src={kFaraday}
+            alt={e.korrosion.figures.faraday.alt}
+            text={e.korrosion.figures.faraday.text}
+            fit="cover"
+            delay={1}
+            sizes="(min-width: 960px) 18vw, 45vw"
+          />
+        </div>
+      </div>
+
+      <aside class="findings">
+        <p class="result__label reveal">{e.resultLabel}</p>
+        <ol class="findings__list">
+          {e.korrosion.findings.map((f, i) => <li class="reveal" style={`--d:${i}`}>{f}</li>)}
+        </ol>
+      </aside>
+    </div>
+  </article>
+</section>

@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import { dicts, type Lang } from '../i18n';
+import portrait from '../assets/portrait/vlada.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+---
+
+<section class="intro section" id="intro" aria-labelledby="intro-title">
+  <div class="wrap intro__grid">
+    <figure class="portrait reveal">
+      <div class="portrait__frame">
+        <Image
+          src={portrait}
+          alt={t.intro.portraitAlt}
+          widths={[360, 540, 720, 1086]}
+          sizes="(min-width: 960px) 34vw, 86vw"
+          loading="lazy"
+        />
+      </div>
+      <figcaption class="portrait__cap">
+        <span class="portrait__tag" aria-hidden="true">{t.ui.figure} 00</span>
+        {t.intro.portraitCaption}
+      </figcaption>
+    </figure>
+
+    <div class="intro__text">
+      <p class="kicker reveal">{t.intro.label}</p>
+      <h2 id="intro-title" class="intro__heading reveal">{t.intro.heading}</h2>
+      {t.intro.paragraphs.map((p) => <p class="intro__p reveal">{p}</p>)}
+      <dl class="facts reveal">
+        {
+          t.intro.facts.map((f) => (
+            <div class="facts__row">
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

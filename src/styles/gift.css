@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Birthday surprise: vernissage ticket + hidden exhibit.
+   Only bundled while the gift is active (src/data/gift.ts).
+   ========================================================================== */
+
+html.gift-open { overflow: hidden; }
+
+/* ---------- ticket dialog ---------- */
+
+.gift {
+  --notch: 14px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: auto;
+}
+.gift[open] { display: grid; place-items: center; }
+.gift::backdrop {
+  background:
+    linear-gradient(rgb(127 209 174 / 0.06) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgb(127 209 174 / 0.06) 1px, transparent 1px) 0 0 / 56px 56px,
+    radial-gradient(120% 80% at 50% 0%, #1b4a37, #0b2119 70%);
+  transition: opacity 0.6s ease 0.6s;
+}
+
+.gift__ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  width: min(900px, 100%);
+  filter: drop-shadow(0 30px 50px rgb(0 0 0 / 0.45));
+}
+
+.gift__main {
+  position: relative;
+  padding: clamp(24px, 4vw, 44px);
+  background: var(--paper);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.gift__main::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: calc(var(--notch) + 8px);
+  bottom: calc(var(--notch) + 8px);
+  border-right: 3px dotted rgb(15 42 32 / 0.35);
+}
+
+.gift__kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper-ink);
+}
+.gift__kicker span { width: 10px; height: 10px; background: var(--copper); }
+
+.gift__title {
+  display: grid;
+  margin-top: 18px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.gift__title-small {
+  margin-bottom: 8px;
+  font-family: var(--f-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.gift__title-last { color: var(--patina); }
+
+.gift__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 22px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 0.8125rem;
+}
+.gift__meta div { display: flex; gap: 8px; }
+.gift__meta dt { color: var(--muted); }
+.gift__meta dd { margin: 0; font-weight: 600; }
+
+.gift__msg { display: grid; gap: 10px; margin-top: 22px; max-width: 56ch; }
+.gift__msg p { font-size: 1.0625rem; line-height: 1.55; }
+.gift__msg .gift__hello { font-family: var(--f-display); font-size: 1.35rem; font-weight: 500; line-height: 1.25; }
+.gift__from { font-family: var(--f-mono); font-size: 0.875rem !important; color: var(--muted); }
+
+.gift__stub {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 28px 24px;
+  background: var(--lime);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.gift__stub-label,
+.gift__stub-hint {
+  font-family: var(--f-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(15 42 32 / 0.7);
+}
+.gift__enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 0.9375rem/1.2 var(--f-body);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+}
+.gift__enter:hover,
+.gift__enter:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 6px rgb(15 42 32 / 0.15); }
+.gift__enter:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* entrance: the ticket drops in */
+.motion-ok .gift[open] .gift__ticket { animation: ticketIn 0.9s var(--ease) both; }
+@keyframes ticketIn {
+  from { opacity: 0; transform: translateY(-60px) rotate(-4deg); }
+}
+
+/* exit: the stub is torn off and falls, the ticket lifts away */
+.gift.is-torn .gift__stub {
+  transform-origin: 0 100%;
+  animation: stubOff 0.8s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+.gift.is-torn .gift__main { animation: mainOff 0.6s var(--ease) 0.45s both; }
+.gift.is-torn::backdrop { opacity: 0; }
+@keyframes stubOff {
+  25% { transform: rotate(6deg); }
+  to { transform: translate(60px, 70vh) rotate(38deg); opacity: 0; }
+}
+@keyframes mainOff {
+  to { transform: translateY(-40px) scale(0.96); opacity: 0; }
+}
+
+@media (max-width: 700px) {
+  .gift { padding: 12px; }
+  .gift[open] { place-items: start center; }
+  .gift__ticket { grid-template-columns: 1fr; margin-block: auto; }
+  .gift__main {
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .gift__main::after {
+    top: auto; right: calc(var(--notch) + 8px); bottom: 0; left: calc(var(--notch) + 8px);
+    border-right: 0;
+    border-bottom: 3px dotted rgb(15 42 32 / 0.35);
+  }
+  .gift__msg p { font-size: 1rem; }
+  .gift__stub {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 22px 20px;
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .gift__stub-label { flex-basis: 100%; }
+  .gift__enter { flex: 1 1 auto; justify-content: center; }
+  .gift__stub-hint { display: none; }
+}
+
+/* ---------- easter egg: punched holes + hidden exhibit ---------- */
+
+.punch {
+  position: absolute;
+  width: 8px; height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 1px 1.5px 0 rgb(15 42 32 / 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+.motion-ok .punch { animation: punch 0.25s var(--ease) both; }
+@keyframes punch { from { transform: scale(2.2); opacity: 0; } }
+
+.secret {
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.secret::backdrop { background: rgb(11 33 25 / 0.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.secret__card {
+  position: relative;
+  padding: 30px 28px 24px;
+  background: var(--card);
+  border-top: 6px solid var(--copper);
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.35);
+  transform: rotate(-1.5deg);
+}
+.secret__card::before {
+  /* a pin holding the label */
+  content: '';
+  position: absolute;
+  top: -14px; left: 50%;
+  width: 16px; height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.motion-ok .secret[open] .secret__card { animation: secretIn 0.6s var(--ease) both; }
+@keyframes secretIn { from { opacity: 0; transform: translateY(24px) rotate(4deg); } }
+.secret__kicker {
+  font-family: var(--f-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper-ink);
+}
+.secret__title {
+  margin-top: 8px;
+  font-family: var(--f-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.secret__text { margin-top: 12px; font-size: 1.0625rem; line-height: 1.55; }
+.secret__close {
+  margin-top: 20px;
+  padding: 10px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: none;
+  font: 500 0.875rem/1 var(--f-mono);
+  cursor: pointer;
+}
+.secret__close:hover,
+.secret__close:focus-visible { background: var(--ink); color: var(--paper); }

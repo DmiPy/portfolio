@@ -1,0 +1,45 @@
+---
+import { LANGS, LANG_SHORT, langRoot, dicts, type Lang } from '../i18n';
+import Flag from './Flag.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+const email = 'meserakovavlada16@gmail.com';
+const [user, domain] = email.split('@');
+const year = 2026;
+---
+
+<section class="contact" id="kontakt" aria-labelledby="contact-title">
+  <div class="wrap contact__inner">
+    <p class="kicker reveal">{t.contact.label}</p>
+    <h2 id="contact-title" class="contact__heading reveal">{t.contact.heading}</h2>
+    <a class="contact__mail reveal" href={`mailto:${email}`}>
+      <span class="contact__user">{user}</span><span class="contact__domain">@{domain}</span>
+    </a>
+    <div class="contact__row reveal">
+      <a class="btn" href={`mailto:${email}`}>{t.contact.email}<span aria-hidden="true">→</span></a>
+      <p class="contact__loc">{t.contact.location}</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p>© {year} {t.name.join(' ')}</p>
+    <p class="site-footer__note">{t.footer.note}</p>
+    <ul class="langs langs--footer" aria-label={t.ui.language}>
+      {
+        LANGS.map((l) => (
+          <li>
+            <a class="langs__link" href={langRoot(l)} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined} data-lang-link>
+              <Flag lang={l} />
+              {dicts[l].langName}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="link-arrow" href="#top">{t.ui.backToTop} <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>

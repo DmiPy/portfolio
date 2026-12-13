@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Intro from './Intro.astro';
+import Exhibits from './Exhibits.astro';
+import Path from './Path.astro';
+import About from './About.astro';
+import Contact from './Contact.astro';
+import Gift from './Gift.astro';
+import { giftActive } from '../data/gift';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <Header lang={lang} />
+  <main id="main">
+    <Hero lang={lang} />
+    <Intro lang={lang} />
+    <Exhibits lang={lang} />
+    <Path lang={lang} />
+    <About lang={lang} />
+  </main>
+  <Contact lang={lang} />
+  {giftActive() && <Gift lang={lang} />}
+</Base>

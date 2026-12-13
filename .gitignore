@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.claude/
+
+# local only: screenshots and the open questions for Vlada
+screenshots/
+ZU-KLAEREN.md
+
+# physical gift: STL models for 3D printing
+print/

@@ -1,0 +1,52 @@
+---
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/golos-text';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { LANGS, langRoot, dicts, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  path?: string;
+}
+const { lang, title, path = '' } = Astro.props;
+const t = dicts[lang];
+const pageTitle = title ?? t.meta.title;
+const site = Astro.site ?? new URL('https://example.github.io');
+const abs = (l: Lang) => new URL(langRoot(l) + path, site).href;
+const favicon = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`;
+---
+
+<!doctype html>
+<html lang={t.htmlLang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="theme-color" content="#0F2A20" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="canonical" href={abs(lang)} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={abs('de')} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        d.classList.add('js');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-ok');
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

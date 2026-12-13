@@ -1,0 +1,115 @@
+---
+import { LANGS, LANG_SHORT, langRoot, dicts, type Lang } from '../i18n';
+import { MEDIA } from '../data/media';
+import Flag from './Flag.astro';
+
+interface Props {
+  lang: Lang;
+  /** true on sub pages: section links then point to the language root */
+  subpage?: boolean;
+  path?: string;
+}
+const { lang, subpage = false, path = '' } = Astro.props;
+const t = dicts[lang];
+const root = langRoot(lang);
+const href = (id: string) => (subpage ? `${root}#${id}` : `#${id}`);
+const links = [
+  { id: 'exponate', label: t.ui.nav.exhibits },
+  { id: 'weg', label: t.ui.nav.path },
+  { id: 'ueber-mich', label: t.ui.nav.about },
+  { id: 'kontakt', label: t.ui.nav.contact },
+];
+const mediaLink = MEDIA.length > 0 ? { href: `${root}media/`, label: t.ui.nav.media } : null;
+const [first, last] = t.name;
+---
+
+<a class="skip-link" href="#main">{t.ui.skip}</a>
+<header class="site-header">
+  <div class="site-header__bar">
+    <a class="ticket" href={root}>
+      <span class="ticket__name">
+        <span class="ticket__first">{first}</span>
+        <span class="ticket__last">{last}</span>
+      </span>
+      <span class="ticket__sub">{t.ui.brandSub}</span>
+    </a>
+
+    <nav class="nav nav--wide" aria-label={t.ui.menu}>
+      <ol class="nav__links">
+        {
+          links.map((l, i) => (
+            <li>
+              <a class="nav__link" href={href(l.id)} data-nav={l.id}>
+                <span class="nav__num" aria-hidden="true">0{i + 1}</span>
+                <span class="nav__label">{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+        {
+          mediaLink && (
+            <li>
+              <a class="nav__link" href={mediaLink.href}>
+                <span class="nav__num" aria-hidden="true">0{links.length + 1}</span>
+                <span class="nav__label">{mediaLink.label}</span>
+              </a>
+            </li>
+          )
+        }
+      </ol>
+    </nav>
+
+    <ul class="langs" aria-label={t.ui.language}>
+      {
+        LANGS.map((l) => (
+          <li>
+            <a
+              class="langs__link"
+              href={langRoot(l) + path}
+              hreflang={l}
+              lang={l}
+              title={dicts[l].langName}
+              aria-current={l === lang ? 'page' : undefined}
+              data-lang-link
+            >
+              <Flag lang={l} />
+              <span class="langs__code" aria-hidden="true">{LANG_SHORT[l]}</span>
+              <span class="sr-only">{dicts[l].langName}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <details class="menu" data-menu>
+      <summary class="menu__toggle">
+        <span class="menu__icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="sr-only">{t.ui.menu}</span>
+      </summary>
+      <nav class="menu__panel" aria-label={t.ui.menu}>
+        <ol class="menu__links">
+          {
+            links.map((l, i) => (
+              <li style={`--n:${i}`}>
+                <a class="menu__link" href={href(l.id)}>
+                  <span class="menu__num" aria-hidden="true">0{i + 1}</span>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+          {
+            mediaLink && (
+              <li style={`--n:${links.length}`}>
+                <a class="menu__link" href={mediaLink.href}>
+                  <span class="menu__num" aria-hidden="true">0{links.length + 1}</span>
+                  {mediaLink.label}
+                </a>
+              </li>
+            )
+          }
+        </ol>
+      </nav>
+    </details>
+  </div>
+</header>

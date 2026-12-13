@@ -1,0 +1,66 @@
+---
+import data from '../data/tafel-materials.json';
+import { dicts, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = dicts[lang].exhibits.korrosion.chart;
+const nf = new Intl.NumberFormat(lang === 'uk' ? 'uk-UA' : lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nfi = new Intl.NumberFormat(lang === 'uk' ? 'uk-UA' : lang);
+
+// Plot geometry (SVG user units)
+const W = 640, H = 420;
+const m = { l: 92, r: 112, t: 20, b: 60 };
+const X = [-7, -2] as const;
+const Y = [-1.2, 0] as const;
+const sx = (v: number) => m.l + ((v - X[0]) / (X[1] - X[0])) * (W - m.l - m.r);
+const sy = (v: number) => m.t + ((Y[1] - v) / (Y[1] - Y[0])) * (H - m.t - m.b);
+
+type Key = 's304' | 'dc04' | 'dx56';
+const order: Key[] = ['s304', 'dc04', 'dx56'];
+const series = order.map((key, i) => {
+  const pts = (data as Record<Key, [number, number][]>)[key];
+  const d = pts.map(([x, y], j) => `${j ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join('');
+  // label at the right end of the anodic branch (last point)
+  const [lx, ly] = pts[pts.length - 1];
+  return { key, i, d, label: c.series[key], lx: sx(lx), ly: sy(ly) };
+});
+const xt = [-7, -6, -5, -4, -3, -2];
+const yt = [0, -0.2, -0.4, -0.6, -0.8, -1, -1.2];
+const minus = (s: string) => s.replace('-', '−');
+---
+
+<figure class="chart reveal" data-chart>
+  <figcaption class="chart__cap">
+    <strong>{c.title}</strong>
+    <span>{c.note}</span>
+  </figcaption>
+  <svg class="chart__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="tafel-t tafel-d">
+    <title id="tafel-t">{c.title}</title>
+    <desc id="tafel-d">{c.desc}</desc>
+    <g class="chart__grid">
+      {yt.map((v) => <line x1={m.l} x2={W - m.r} y1={sy(v)} y2={sy(v)} />)}
+      {xt.map((v) => <line y1={m.t} y2={H - m.b} x1={sx(v)} x2={sx(v)} />)}
+    </g>
+    <g class="chart__ticks" aria-hidden="true">
+      {yt.map((v) => <text x={m.l - 10} y={sy(v) + 4} text-anchor="end">{minus(nf.format(v))}</text>)}
+      {xt.map((v) => <text x={sx(v)} y={H - m.b + 20} text-anchor="middle">{minus(nfi.format(v))}</text>)}
+      <text class="chart__axis" x={(m.l + W - m.r) / 2} y={H - 8} text-anchor="middle">{c.x}</text>
+      <text class="chart__axis" transform={`translate(22 ${(m.t + H - m.b) / 2}) rotate(-90)`} text-anchor="middle">{c.y}</text>
+    </g>
+    <g class="chart__lines">
+      {
+        series.map((s) => (
+          <g class={`chart__series chart__series--${s.key}`} style={`--n:${s.i}`}>
+            <path d={s.d} pathLength="1" />
+            <circle cx={s.lx} cy={s.ly} r="4" />
+            <text x={s.lx + 10} y={s.ly + 4} aria-hidden="true">{s.label}</text>
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+  <ul class="chart__legend">
+    {series.map((s) => <li class={`chart__key chart__key--${s.key}`}>{s.label}</li>)}
+  </ul>
+</figure>

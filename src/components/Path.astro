@@ -1,0 +1,36 @@
+---
+import { dicts, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dicts[lang];
+---
+
+<section class="path section" id="weg" aria-labelledby="path-title">
+  <div class="wrap path__grid">
+    <header class="section__head path__head">
+      <p class="kicker reveal">{t.path.label}</p>
+      <h2 id="path-title" class="section__title reveal">{t.path.heading}</h2>
+    </header>
+    <ol class="timeline" data-timeline>
+      {
+        t.path.items.map((it, i) => (
+          <li class="timeline__item reveal" style={`--d:${i % 2}`}>
+            <p class="timeline__date">{it.date}</p>
+            <div class="timeline__body">
+              <p class="timeline__org">{it.org}</p>
+              <h3 class="timeline__role">{it.role}</h3>
+              <p class="timeline__text">{it.text}</p>
+              {it.link && (
+                <a class="link-arrow" href={`#${it.link}`}>
+                  {t.ui.toProject}
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

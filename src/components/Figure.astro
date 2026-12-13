@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  tag?: string;
+  title?: string;
+  text?: string;
+  wide?: boolean;
+  /** 'mat' = whole image on a passe-partout, 'cover' = fill the frame */
+  fit?: 'mat' | 'cover';
+  pos?: string;
+  delay?: number;
+  class?: string;
+  sizes?: string;
+}
+const {
+  src,
+  alt,
+  tag,
+  title,
+  text,
+  wide = false,
+  fit = 'mat',
+  pos = '50% 50%',
+  delay = 0,
+  class: cls = '',
+  sizes = wide ? '(min-width: 960px) 46vw, 92vw' : '(min-width: 960px) 23vw, (min-width: 640px) 46vw, 92vw',
+} = Astro.props;
+const widths = [320, 480, 640, 900, 1200].filter((w) => w < src.width).concat(src.width);
+---
+
+<figure class:list={['fig', 'reveal', `fig--${fit}`, { 'fig--wide': wide }, cls]} style={`--d:${delay}`}>
+  <div class="fig__media">
+    <Image src={src} alt={alt} widths={widths} sizes={sizes} loading="lazy" style={`object-position:${pos}`} />
+  </div>
+  {
+    (tag || title || text) && (
+      <figcaption class="fig__cap">
+        {tag && <span class="fig__tag">{tag}</span>}
+        {title && <strong class="fig__title">{title}</strong>}
+        {text && <span class="fig__text">{text}</span>}
+      </figcaption>
+    )
+  }
+</figure>

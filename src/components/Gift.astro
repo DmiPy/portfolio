@@ -1,0 +1,65 @@
+---
+/**
+ * Birthday surprise (ticket + easter egg). Rendered only while giftActive().
+ * Both parts sit in <template> elements: invisible to everyone until the
+ * script decides to show them (only with ?gift, or after 5 clicks on the header ticket).
+ * Texts and dates: src/data/gift.ts
+ */
+import { GIFT, endOfDay } from '../data/gift';
+import { dicts, type Lang } from '../i18n';
+import '../styles/gift.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const [first, last] = dicts[lang].name;
+---
+
+<div hidden data-gift data-until={endOfDay(GIFT.until)}>
+  <template data-gift-ticket-tpl>
+    <dialog class="gift" aria-labelledby="gift-title" lang="de">
+      <div class="gift__ticket">
+        <div class="gift__main">
+          <p class="gift__kicker"><span aria-hidden="true"></span>Einladung zur Vernissage · {GIFT.date}</p>
+          <h2 class="gift__title" id="gift-title">
+            <span class="gift__title-small">Ausstellung</span>
+            <span lang={lang}>{first}</span>
+            <span lang={lang} class="gift__title-last">{last}</span>
+          </h2>
+          <dl class="gift__meta">
+            <div><dt>Eintritt</dt><dd>1 Person</dd></div>
+            <div><dt>Für</dt><dd>{GIFT.to}</dd></div>
+            <div><dt>Nr.</dt><dd>0001</dd></div>
+          </dl>
+          <div class="gift__msg" lang={GIFT.lang}>
+            {GIFT.message.map((p, i) => <p class={i === 0 ? 'gift__hello' : undefined}>{p}</p>)}
+            {GIFT.from && <p class="gift__from">— {GIFT.from}</p>}
+          </div>
+        </div>
+        <div class="gift__stub">
+          <p class="gift__stub-label" aria-hidden="true">Eintritt · Admit one</p>
+          <button type="button" class="gift__enter" data-gift-enter autofocus>
+            Ausstellung betreten <span aria-hidden="true">→</span>
+          </button>
+          <p class="gift__stub-hint" aria-hidden="true">✂ hier abreißen</p>
+        </div>
+      </div>
+    </dialog>
+  </template>
+
+  <template data-gift-secret-tpl>
+    <dialog class="secret" aria-labelledby="secret-title" lang="de">
+      <div class="secret__card">
+        <p class="secret__kicker">Nicht im Katalog</p>
+        <h2 class="secret__title" id="secret-title">{GIFT.secretTitle}</h2>
+        <p class="secret__text" lang={GIFT.lang}>{GIFT.secret}</p>
+        <form method="dialog">
+          <button class="secret__close" type="submit">Schließen</button>
+        </form>
+      </div>
+    </dialog>
+  </template>
+</div>
+
+<script>
+  import '../scripts/gift';
+</script>
